@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Roles y permisos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div class="page-head"><div><h1>Roles y permisos</h1><p class="muted">Define qué puede hacer cada tipo de usuario.</p></div></div>
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="admin-layout">
+            <nav th:replace="~{admin/nav :: nav}"></nav>
+            <div>
+                <form class="card" th:action="@{/admin/roles}" method="post" style="margin-bottom:20px">
+                    <div class="card-head"><h2>Nuevo rol</h2></div>
+                    <div class="card-body">
+                        <div class="row-2">
+                            <div class="field"><label for="nombre">Nombre</label>
+                                <input id="nombre" name="nombre" class="input" required maxlength="40" placeholder="Ej.: MODERADOR"></div>
+                            <div class="field"><label for="descripcion">Descripción</label>
+                                <input id="descripcion" name="descripcion" class="input" maxlength="160"></div>
+                        </div>
+                        <button class="btn btn-primary" type="submit"><span th:utext="${@iconos.svg('plus', 18)}"></span>Crear rol</button>
+                    </div>
+                </form>
+                <form class="card section" style="margin-top:0; margin-bottom:20px" th:each="r : ${roles}"
+                      th:action="@{/admin/roles/{id}/permisos(id=${r.id})}" method="post">
+                    <div class="card-head">
+                        <div><h3 th:text="${r.nombreCorto}">ROL</h3><p class="muted small" th:text="${r.descripcion}"></p></div>
+                        <button class="btn btn-outline btn-sm" type="submit">Guardar permisos</button>
+                    </div>
+                    <div class="card-body perm-grid">
+                        <label class="check" th:each="p : ${permisos}">
+                            <input type="checkbox" name="permisos" th:value="${p.id}" th:checked="${r.permisos.contains(p)}">
+                            <span><strong class="small" th:text="${p.nombre}"></strong><br><span class="muted small" th:text="${p.descripcion}"></span></span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

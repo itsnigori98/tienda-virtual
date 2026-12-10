@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav" class="card admin-nav">
+    <a th:href="@{/admin}" th:classappend="${seccion == 'panel'} ? 'active'"><span th:utext="${@iconos.svg('chart', 18)}"></span>Resumen</a>
+    <a th:href="@{/admin/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'active'"><span th:utext="${@iconos.svg('users', 18)}"></span>Usuarios</a>
+    <a th:href="@{/admin/roles}" th:classappend="${seccion == 'roles'} ? 'active'"><span th:utext="${@iconos.svg('key', 18)}"></span>Roles y permisos</a>
+    <a th:href="@{/admin/categorias}" th:classappend="${seccion == 'categorias'} ? 'active'"><span th:utext="${@iconos.svg('grid', 18)}"></span>Categorías</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis compras')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="page-head"><div><h1>Mis compras</h1><p class="muted">Consulta el estado y el detalle de tus pedidos.</p></div></div>
+
+        <div class="card empty-state" th:if="${pedidos.isEmpty()}">
+            <div class="empty-icon" th:utext="${@iconos.svg('box', 28)}"></div>
+            <h2>Todavía no tienes compras</h2>
+            <p class="muted">Cuando compres un producto, lo verás aquí con su estado de envío.</p>
+            <a th:href="@{/productos}" class="btn btn-primary">Explorar productos</a>
+        </div>
+
+        <div class="card" th:unless="${pedidos.isEmpty()}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Pedido</th><th>Fecha</th><th>Productos</th><th>Estado</th><th>Total</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pedidos}">
+                        <td><strong th:text="${p.codigo}">TV-000001</strong></td>
+                        <td th:text="${@fmt.fecha(p.fecha)}"></td>
+                        <td>
+                            <div class="thumb-cell">
+                                <div class="thumb"><img th:src="@{/productos/{id}/imagen.svg(id=${p.items[0].producto.id})}" alt=""></div>
+                                <span th:text="${p.items[0].producto.titulo} + (${p.items.size() > 1} ? ' y ' + (${p.items.size()} - 1) + ' más' : '')"></span>
+                            </div>
+                        </td>
+                        <td><span class="pill pill-success" th:text="${p.estado.etiqueta}">Confirmado</span></td>
+                        <td><strong th:text="${@fmt.cop(p.total)}"></strong></td>
+                        <td class="actions"><a class="btn btn-outline btn-sm" th:href="@{/pedidos/{id}(id=${p.id})}">Ver detalle</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div class="page-head"><div><h1>Categorías</h1><p class="muted">Organiza el catálogo de la tienda.</p></div></div>
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="admin-layout">
+            <nav th:replace="~{admin/nav :: nav}"></nav>
+            <div>
+                <form class="card" th:action="@{/admin/categorias}" method="post" style="margin-bottom:20px">
+                    <div class="card-head"><h2>Nueva categoría</h2></div>
+                    <div class="card-body">
+                        <div class="row-2">
+                            <div class="field"><label for="nombre">Nombre</label>
+                                <input id="nombre" name="nombre" class="input" required maxlength="40"></div>
+                            <div class="field"><label for="color">Color</label>
+                                <input id="color" name="color" type="color" class="color-input" value="#4F46E5"></div>
+                        </div>
+                        <div class="field">
+                            <span class="label">Ícono</span>
+                            <div class="icon-picker">
+                                <label th:each="i, st : ${iconosDisponibles}">
+                                    <input type="radio" name="icono" th:value="${i}" th:checked="${st.first}">
+                                    <span th:utext="${@iconos.svg(i, 20)}" th:title="${i}"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit"><span th:utext="${@iconos.svg('plus', 18)}"></span>Crear categoría</button>
+                    </div>
+                </form>
+                <div class="card">
+                    <table class="table">
+                        <thead><tr><th>Categoría</th><th>Identificador</th><th>Color</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${categorias}">
+                            <td><div class="thumb-cell">
+                                <span class="category-icon" style="width:40px;height:40px;border-radius:10px"
+                                      th:style="'width:40px;height:40px;border-radius:10px;background:' + ${c.color} + '1a;color:' + ${c.color}"
+                                      th:utext="${@iconos.svg(c.icono, 20)}"></span>
+                                <strong th:text="${c.nombre}"></strong></div></td>
+                            <td class="muted" th:text="${c.slug}"></td>
+                            <td><span class="pill" th:text="${c.color}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

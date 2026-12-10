@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="alert alert-info" th:if="${param.salida}">Cerraste sesión. ¡Vuelve pronto!</div>
+
+        <section class="hero">
+            <h1>Compra y vende con confianza, en un solo lugar</h1>
+            <p>Encuentra tecnología, hogar, deportes y mucho más. Publica lo que ya no usas y véndelo a compradores de todo el país.</p>
+            <div class="hero-actions">
+                <a th:href="@{/productos}" class="btn btn-lg btn-light">Explorar productos</a>
+                <a th:href="@{/vender/nuevo}" class="btn btn-lg btn-glass">Vender ahora</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-tile" th:utext="${@iconos.svg('laptop', 46)}"></div>
+                <div class="hero-tile" th:utext="${@iconos.svg('phone', 46)}"></div>
+                <div class="hero-tile" th:utext="${@iconos.svg('gamepad', 46)}"></div>
+                <div class="hero-tile" th:utext="${@iconos.svg('home', 46)}"></div>
+            </div>
+        </section>
+
+        <div class="benefits">
+            <div class="card benefit">
+                <div class="benefit-icon" th:utext="${@iconos.svg('truck', 22)}"></div>
+                <div><strong>Envío gratis</strong><span>En compras desde $ 150.000</span></div>
+            </div>
+            <div class="card benefit">
+                <div class="benefit-icon" th:utext="${@iconos.svg('card', 22)}"></div>
+                <div><strong>Hasta 12 cuotas</strong><span>Paga como prefieras</span></div>
+            </div>
+            <div class="card benefit">
+                <div class="benefit-icon" th:utext="${@iconos.svg('shield', 22)}"></div>
+                <div><strong>Compra protegida</strong><span>Recibe lo que pediste o te devolvemos el dinero</span></div>
+            </div>
+        </div>
+
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <h2>Categorías</h2>
+                    <p class="muted">Encuentra lo que buscas más rápido</p>
+                </div>
+            </div>
+            <div class="category-grid">
+                <a th:each="e : ${categoriasConteo}" th:href="@{/productos(categoria=${e.key.slug})}" class="card category-tile">
+                    <span class="category-icon"
+                          th:style="'background:' + ${e.key.color} + '1a; color:' + ${e.key.color}"
+                          th:utext="${@iconos.svg(e.key.icono, 26)}"></span>
+                    <strong th:text="${e.key.nombre}">Categoría</strong>
+                    <span class="muted small" th:text="${e.value} + (${e.value == 1} ? ' producto' : ' productos')">0 productos</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" th:if="${!ofertas.isEmpty()}">
+            <div class="section-head">
+                <div>
+                    <h2>Ofertas del día</h2>
+                    <p class="muted">Descuentos de los productos más vendidos</p>
+                </div>
+                <a th:href="@{/productos(orden='precio_asc')}" class="btn btn-ghost btn-sm">Ver todo <span th:utext="${@iconos.svg('arrow-right', 16)}"></span></a>
+            </div>
+            <div class="product-grid">
+                <th:block th:each="p : ${ofertas}"><a th:replace="~{fragments/layout :: tarjeta(${p})}"></a></th:block>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <div>
+                    <h2>Recién publicados</h2>
+                    <p class="muted">Lo último que llegó a la tienda</p>
+                </div>
+                <a th:href="@{/productos(orden='recientes')}" class="btn btn-ghost btn-sm">Ver todo <span th:utext="${@iconos.svg('arrow-right', 16)}"></span></a>
+            </div>
+            <div class="product-grid">
+                <th:block th:each="p : ${recientes}"><a th:replace="~{fragments/layout :: tarjeta(${p})}"></a></th:block>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

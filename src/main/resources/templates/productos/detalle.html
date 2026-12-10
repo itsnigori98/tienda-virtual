@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${producto.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <nav class="breadcrumb">
+            <a th:href="@{/}">Inicio</a><span>/</span>
+            <a th:href="@{/productos(categoria=${producto.categoria.slug})}" th:text="${producto.categoria.nombre}">Categoría</a>
+            <span>/</span><span th:text="${producto.titulo}">Producto</span>
+        </nav>
+
+        <div class="detail">
+            <div>
+                <div class="card gallery">
+                    <img th:src="@{/productos/{id}/imagen.svg(id=${producto.id})}" th:alt="${producto.titulo}">
+                </div>
+
+                <div class="card section">
+                    <div class="card-head"><h2>Descripción</h2></div>
+                    <div class="card-body"><p class="description" th:text="${producto.descripcion}">Descripción</p></div>
+                </div>
+
+                <div class="card section" id="preguntas">
+                    <div class="card-head">
+                        <h2>Preguntas y respuestas</h2>
+                        <span class="muted small" th:text="${producto.preguntas.size()} + ' preguntas'"></span>
+                    </div>
+                    <div class="card-body">
+                        <th:block th:unless="${esPropio}">
+                            <form sec:authorize="isAuthenticated()" th:action="@{/productos/{id}/preguntas(id=${producto.id})}" method="post" class="qa-form">
+                                <label for="texto" class="sr-only">Tu pregunta</label>
+                                <input id="texto" class="input" name="texto" maxlength="500" required minlength="5"
+                                       placeholder="Escribe tu pregunta al vendedor…">
+                                <button class="btn btn-primary" type="submit">Preguntar</button>
+                            </form>
+                            <p sec:authorize="!isAuthenticated()" class="muted small" style="margin-bottom:8px">
+                                <a th:href="@{/login}">Ingresa</a> para hacerle una pregunta al vendedor.
+                            </p>
+                        </th:block>
+                        <div class="qa-item" th:each="q : ${producto.preguntas}">
+                            <p class="qa-question" th:text="${q.texto}">Pregunta</p>
+                            <p class="qa-answer" th:if="${q.respuesta != null}" th:text="${q.respuesta}">Respuesta</p>
+                            <p class="muted small" th:if="${q.respuesta == null}" style="margin-top:4px">Esperando respuesta del vendedor</p>
+                            <p class="muted small" style="margin-top:4px" th:text="${@fmt.fecha(q.fecha)}"></p>
+                        </div>
+                        <p class="muted" th:if="${producto.preguntas.isEmpty()}">Nadie ha preguntado todavía. ¡Sé el primero!</p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="card buy-box">
+                <div class="muted small">
+                    <span th:text="${producto.condicion.etiqueta}">Nuevo</span>
+                    <span th:if="${producto.vendidos > 0}" th:text="' · ' + ${producto.vendidos} + ' vendidos'"></span>
+                </div>
+                <h1 th:text="${producto.titulo}">Producto</h1>
+                <span class="price-old" th:if="${producto.precioAnterior != null}" th:text="${@fmt.cop(producto.precioAnterior)}"></span>
+                <div class="price-row">
+                    <span class="price" th:text="${@fmt.cop(producto.precio)}">$ 0</span>
+                    <span class="off" th:if="${producto.descuento > 0}" th:text="${producto.descuento} + '% OFF'"></span>
+                </div>
+                <p class="installments" style="margin-top:4px">en 12 cuotas de <strong th:text="${@fmt.cuota(producto.precio, 12)}"></strong></p>
+                <p class="shipping" style="margin-top:12px" th:if="${producto.envioGratis}">
+                    <span th:utext="${@iconos.svg('truck', 16)}"></span>Envío gratis a todo el país
+                </p>
+
+                <th:block th:if="${esPropio}">
+                    <div class="alert alert-info" style="margin-top:20px">Esta es tu publicación.</div>
+                    <a th:href="@{/vender/{id}/editar(id=${producto.id})}" class="btn btn-outline btn-block">
+                        <span th:utext="${@iconos.svg('edit', 18)}"></span>Editar publicación
+                    </a>
+                </th:block>
+
+                <th:block th:unless="${esPropio}">
+                    <p class="stock-line" th:if="${producto.disponible}">
+                        <strong>Stock disponible</strong>
+                        <span class="muted" th:text="'(' + ${producto.stock} + (${producto.stock == 1} ? ' unidad)' : ' unidades)')"></span>
+                    </p>
+                    <div class="alert alert-error" style="margin-top:18px" th:unless="${producto.disponible}">Este producto no está disponible por ahora.</div>
+                    <form th:if="${producto.disponible}" th:action="@{/carrito/agregar}" method="post">
+                        <input type="hidden" name="productoId" th:value="${producto.id}">
+                        <div class="qty-row">
+                            <label for="cantidad" class="label">Cantidad</label>
+                            <select id="cantidad" name="cantidad" class="select">
+                                <option th:each="i : ${#numbers.sequence(1, producto.stock > 10 ? 10 : producto.stock)}"
+                                        th:value="${i}" th:text="${i} + (${i == 1} ? ' unidad' : ' unidades')">1</option>
+                            </select>
+                        </div>
+                        <div class="buy-actions">
+                            <button type="submit" name="comprarAhora" value="true" class="btn btn-primary btn-lg">Comprar ahora</button>
+                            <button type="submit" class="btn btn-secondary btn-lg">
+                                <span th:utext="${@iconos.svg('cart', 18)}"></span>Agregar al carrito
+                            </button>
+                        </div>
+                        <p class="muted small" style="margin-top:10px" th:if="${enCarrito > 0}"
+                           th:text="'Ya tienes ' + ${enCarrito} + ' en tu carrito.'"></p>
+                    </form>
+                </th:block>
+
+                <ul class="trust-list">
+                    <li><span th:utext="${@iconos.svg('shield', 18)}"></span><span><strong>Compra protegida.</strong> Recibe el producto que esperabas o te devolvemos el dinero.</span></li>
+                    <li><span th:utext="${@iconos.svg('card', 18)}"></span><span>Paga con tarjeta, PSE o efectivo, hasta en 12 cuotas.</span></li>
+                </ul>
+
+                <div class="seller" style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border)">
+                    <span class="avatar lg" th:text="${producto.vendedor.iniciales}">NN</span>
+                    <div>
+                        <div class="muted small">Vendido por</div>
+                        <strong th:text="${producto.vendedor.nombre}">Vendedor</strong>
+                        <div class="muted small" th:if="${producto.vendedor.ciudad != null}">
+                            <span th:utext="${@iconos.svg('pin', 14)}"></span> <span th:text="${producto.vendedor.ciudad}"></span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="section" th:if="${!relacionados.isEmpty()}">
+            <div class="section-head">
+                <h2>Productos relacionados</h2>
+                <a th:href="@{/productos(categoria=${producto.categoria.slug})}" class="btn btn-ghost btn-sm">Ver más de <span th:text="${producto.categoria.nombre}"></span></a>
+            </div>
+            <div class="product-grid">
+                <th:block th:each="p : ${relacionados}"><a th:replace="~{fragments/layout :: tarjeta(${p})}"></a></th:block>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

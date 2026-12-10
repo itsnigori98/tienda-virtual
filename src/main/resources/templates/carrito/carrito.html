@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Carrito')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="page-head"><div><h1>Carrito</h1></div></div>
+
+        <div class="card empty-state" th:if="${lineas.isEmpty()}">
+            <div class="empty-icon" th:utext="${@iconos.svg('cart', 28)}"></div>
+            <h2>Tu carrito está vacío</h2>
+            <p class="muted">Explora la tienda y agrega los productos que te gusten.</p>
+            <a th:href="@{/productos}" class="btn btn-primary">Descubrir productos</a>
+        </div>
+
+        <div class="cart-layout" th:unless="${lineas.isEmpty()}">
+            <div class="card">
+                <div class="card-head"><h2 th:text="'Productos (' + ${carritoUnidades} + ')'">Productos</h2></div>
+                <div class="cart-item" th:each="l : ${lineas}">
+                    <a class="cart-thumb" th:href="@{/productos/{id}(id=${l.producto().id})}">
+                        <img th:src="@{/productos/{id}/imagen.svg(id=${l.producto().id})}" th:alt="${l.producto().titulo}">
+                    </a>
+                    <div class="cart-item-info">
+                        <a th:href="@{/productos/{id}(id=${l.producto().id})}" th:text="${l.producto().titulo}">Producto</a>
+                        <div class="muted small" th:text="'Vendido por ' + ${l.producto().vendedor.nombre}"></div>
+                        <div class="shipping small" th:if="${l.producto().envioGratis}">Envío gratis</div>
+                        <div class="field-error" th:unless="${l.stockSuficiente()}">No hay unidades suficientes de este producto</div>
+                        <div class="cart-item-actions">
+                            <form th:action="@{/carrito/actualizar}" method="post">
+                                <input type="hidden" name="productoId" th:value="${l.producto().id}">
+                                <label class="sr-only" th:for="'cant-' + ${l.producto().id}">Cantidad</label>
+                                <select class="select" name="cantidad" th:id="'cant-' + ${l.producto().id}" data-autosubmit>
+                                    <option th:each="i : ${#numbers.sequence(1, l.producto().stock > 10 ? 10 : (l.producto().stock < 1 ? 1 : l.producto().stock))}"
+                                            th:value="${i}" th:selected="${i == l.cantidad()}" th:text="${i}">1</option>
+                                </select>
+                            </form>
+                            <form th:action="@{/carrito/eliminar}" method="post">
+                                <input type="hidden" name="productoId" th:value="${l.producto().id}">
+                                <button class="btn btn-ghost btn-sm" type="submit"><span th:utext="${@iconos.svg('trash', 16)}"></span>Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div style="text-align:right">
+                        <strong th:text="${@fmt.cop(l.subtotal())}">$ 0</strong>
+                        <div class="muted small" th:if="${l.cantidad() > 1}" th:text="${@fmt.cop(l.producto().precio)} + ' c/u'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="card summary">
+                <div class="card-body">
+                    <h2 style="margin-bottom:14px">Resumen de compra</h2>
+                    <div class="summary-row"><span>Productos</span><span th:text="${@fmt.cop(subtotal)}"></span></div>
+                    <div class="summary-row">
+                        <span>Envío</span>
+                        <span th:if="${envio.signum() == 0}" class="shipping">Gratis</span>
+                        <span th:unless="${envio.signum() == 0}" th:text="${@fmt.cop(envio)}"></span>
+                    </div>
+                    <th:block th:if="${envio.signum() > 0 and faltaEnvioGratis.signum() > 0}">
+                        <div class="progress"><span th:style="'width:' + ${T(java.lang.Math).min(100, (subtotal.doubleValue() * 100) / envioGratisDesde.doubleValue())} + '%'"></span></div>
+                        <p class="muted small">Agrega <strong th:text="${@fmt.cop(faltaEnvioGratis)}"></strong> más para tener envío gratis.</p>
+                    </th:block>
+                    <div class="summary-row summary-total"><span>Total</span><span th:text="${@fmt.cop(total)}"></span></div>
+                    <a th:href="@{/carrito/checkout}" class="btn btn-primary btn-lg btn-block" style="margin-top:16px">Continuar compra</a>
+                    <a th:href="@{/productos}" class="btn btn-ghost btn-block" style="margin-top:6px">Seguir comprando</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

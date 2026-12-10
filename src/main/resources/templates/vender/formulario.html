@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${producto == null ? 'Publicar producto' : 'Editar publicación'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container" style="max-width:860px">
+        <nav class="breadcrumb"><a th:href="@{/vender}">Panel de ventas</a><span>/</span>
+            <span th:text="${producto == null ? 'Publicar producto' : 'Editar publicación'}"></span></nav>
+        <div class="page-head"><div>
+            <h1 th:text="${producto == null ? 'Publicar un producto' : 'Editar publicación'}">Publicar</h1>
+            <p class="muted">Una buena descripción y un precio claro ayudan a vender más rápido.</p>
+        </div></div>
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+        <form class="card" th:object="${form}" method="post" novalidate
+              th:action="${producto == null} ? @{/vender/nuevo} : @{/vender/{id}/editar(id=${producto.id})}">
+            <div class="card-body">
+                <div class="field">
+                    <label for="titulo">Título</label>
+                    <input id="titulo" th:field="*{titulo}" class="input" th:errorclass="has-error" maxlength="120"
+                           placeholder="Ej.: Audífonos inalámbricos con cancelación de ruido">
+                    <span class="field-error" th:errors="*{titulo}"></span>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="categoriaId">Categoría</label>
+                        <select id="categoriaId" th:field="*{categoriaId}" class="select" th:errorclass="has-error">
+                            <option value="">Elige una categoría</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                        </select>
+                        <span class="field-error" th:errors="*{categoriaId}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="condicion">Condición</label>
+                        <select id="condicion" th:field="*{condicion}" class="select" th:errorclass="has-error">
+                            <option th:each="c : ${condiciones}" th:value="${c}" th:text="${c.etiqueta}"></option>
+                        </select>
+                        <span class="field-error" th:errors="*{condicion}"></span>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="precio">Precio (COP)</label>
+                        <input id="precio" type="number" min="1000" step="100" th:field="*{precio}" class="input" th:errorclass="has-error">
+                        <span class="field-error" th:errors="*{precio}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="precioAnterior">Precio anterior <span class="muted">(opcional, para mostrar descuento)</span></label>
+                        <input id="precioAnterior" type="number" min="1000" step="100" th:field="*{precioAnterior}" class="input" th:errorclass="has-error">
+                        <span class="field-error" th:errors="*{precioAnterior}"></span>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="stock">Unidades disponibles</label>
+                        <input id="stock" type="number" min="0" max="9999" th:field="*{stock}" class="input" th:errorclass="has-error">
+                        <span class="field-error" th:errors="*{stock}"></span>
+                    </div>
+                    <div class="field" style="justify-content:flex-end">
+                        <label class="check" style="height:44px"><input type="checkbox" th:field="*{envioGratis}"> Ofrezco envío gratis</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" th:field="*{descripcion}" class="textarea" th:errorclass="has-error" rows="7" maxlength="2000"
+                              placeholder="Cuenta las características, el estado y qué incluye."></textarea>
+                    <span class="field-error" th:errors="*{descripcion}"></span>
+                </div>
+            </div>
+            <div class="card-head" style="border-top:1px solid var(--border); border-bottom:0; justify-content:flex-end">
+                <a th:href="@{/vender}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary" th:text="${producto == null ? 'Publicar' : 'Guardar cambios'}">Publicar</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

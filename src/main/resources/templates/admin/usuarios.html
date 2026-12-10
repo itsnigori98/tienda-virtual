@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div class="page-head"><div><h1>Usuarios</h1><p class="muted">Activa o desactiva cuentas y asigna roles.</p></div></div>
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="admin-layout">
+            <nav th:replace="~{admin/nav :: nav}"></nav>
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Usuario</th><th>Roles</th><th>Estado</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${usuarios}">
+                            <td><div class="thumb-cell">
+                                <span class="avatar" th:text="${u.iniciales}"></span>
+                                <div><strong th:text="${u.nombre}"></strong><div class="muted small" th:text="${u.email}"></div></div>
+                            </div></td>
+                            <td>
+                                <form th:action="@{/admin/usuarios/{id}/roles(id=${u.id})}" method="post" class="role-checks" style="align-items:center">
+                                    <label class="check small" th:each="r : ${roles}">
+                                        <input type="checkbox" name="roles" th:value="${r.id}" th:checked="${u.roles.contains(r)}">
+                                        <span th:text="${r.nombreCorto}">ROL</span>
+                                    </label>
+                                    <button class="btn btn-outline btn-sm" type="submit">Guardar</button>
+                                </form>
+                            </td>
+                            <td>
+                                <span class="pill pill-success" th:if="${u.activo}">Activo</span>
+                                <span class="pill pill-danger" th:unless="${u.activo}">Inactivo</span>
+                            </td>
+                            <td><div class="actions">
+                                <form th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}" method="post">
+                                    <button class="btn btn-ghost btn-sm" type="submit" th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                                </form>
+                            </div></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

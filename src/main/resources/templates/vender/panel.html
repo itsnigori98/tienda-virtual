@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel de ventas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+        <div class="page-head">
+            <div><h1>Panel de ventas</h1><p class="muted">Gestiona tus publicaciones, preguntas y ventas.</p></div>
+            <a th:href="@{/vender/nuevo}" class="btn btn-primary"><span th:utext="${@iconos.svg('plus', 18)}"></span>Publicar producto</a>
+        </div>
+
+        <div class="stats">
+            <div class="card stat"><div class="stat-icon" th:utext="${@iconos.svg('tag', 22)}"></div>
+                <div><div class="stat-value" th:text="${activas}">0</div><div class="stat-label">Publicaciones activas</div></div></div>
+            <div class="card stat"><div class="stat-icon" th:utext="${@iconos.svg('box', 22)}"></div>
+                <div><div class="stat-value" th:text="${ventas.size()}">0</div><div class="stat-label">Ventas</div></div></div>
+            <div class="card stat"><div class="stat-icon" th:utext="${@iconos.svg('chart', 22)}"></div>
+                <div><div class="stat-value" th:text="${@fmt.cop(ingresos)}">$ 0</div><div class="stat-label">Ingresos</div></div></div>
+            <div class="card stat"><div class="stat-icon" th:utext="${@iconos.svg('chat', 22)}"></div>
+                <div><div class="stat-value" th:text="${pendientes.size()}">0</div><div class="stat-label">Preguntas sin responder</div></div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><h2>Mis publicaciones</h2></div>
+            <div class="empty-state" th:if="${publicaciones.isEmpty()}">
+                <p class="muted">Aún no has publicado productos.</p>
+                <a th:href="@{/vender/nuevo}" class="btn btn-primary">Publicar el primero</a>
+            </div>
+            <div class="table-wrap" th:unless="${publicaciones.isEmpty()}">
+                <table class="table">
+                    <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Vendidos</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${publicaciones}">
+                        <td><div class="thumb-cell">
+                            <div class="thumb"><img th:src="@{/productos/{id}/imagen.svg(id=${p.id})}" alt=""></div>
+                            <div><a th:href="@{/productos/{id}(id=${p.id})}" th:text="${p.titulo}"></a>
+                                <div class="muted small" th:text="${p.categoria.nombre}"></div></div>
+                        </div></td>
+                        <td th:text="${@fmt.cop(p.precio)}"></td>
+                        <td th:text="${p.stock}"></td>
+                        <td th:text="${p.vendidos}"></td>
+                        <td>
+                            <span class="pill pill-success" th:if="${p.disponible}">Activa</span>
+                            <span class="pill pill-warning" th:if="${!p.disponible and p.estado.name() == 'PAUSADO'}">Pausada</span>
+                            <span class="pill pill-danger" th:if="${!p.disponible and p.estado.name() == 'ACTIVO'}">Sin stock</span>
+                        </td>
+                        <td><div class="actions">
+                            <a class="btn btn-outline btn-sm" th:href="@{/vender/{id}/editar(id=${p.id})}"><span th:utext="${@iconos.svg('edit', 15)}"></span>Editar</a>
+                            <form th:action="@{/vender/{id}/estado(id=${p.id})}" method="post">
+                                <button class="btn btn-ghost btn-sm" type="submit" th:if="${p.estado.name() == 'ACTIVO'}"><span th:utext="${@iconos.svg('pause', 15)}"></span>Pausar</button>
+                                <button class="btn btn-ghost btn-sm" type="submit" th:if="${p.estado.name() == 'PAUSADO'}"><span th:utext="${@iconos.svg('play', 15)}"></span>Activar</button>
+                            </form>
+                        </div></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card section" id="preguntas">
+            <div class="card-head"><h2>Preguntas por responder</h2></div>
+            <div class="card-body">
+                <p class="muted" th:if="${pendientes.isEmpty()}">No tienes preguntas pendientes. ¡Buen trabajo!</p>
+                <div class="qa-item" th:each="q : ${pendientes}">
+                    <div class="muted small" th:text="${q.producto.titulo} + ' · ' + ${@fmt.fecha(q.fecha)}"></div>
+                    <p class="qa-question" style="margin:4px 0 10px" th:text="${q.texto}"></p>
+                    <form class="qa-form" th:action="@{/vender/preguntas/{id}/responder(id=${q.id})}" method="post">
+                        <input class="input" name="respuesta" required minlength="2" maxlength="500" placeholder="Escribe tu respuesta…">
+                        <button class="btn btn-primary" type="submit">Responder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card section">
+            <div class="card-head"><h2>Ventas recientes</h2></div>
+            <div class="card-body" th:if="${ventas.isEmpty()}"><p class="muted">Todavía no tienes ventas.</p></div>
+            <div class="table-wrap" th:unless="${ventas.isEmpty()}">
+                <table class="table">
+                    <thead><tr><th>Pedido</th><th>Fecha</th><th>Producto</th><th>Comprador</th><th>Total</th></tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${ventas}">
+                        <td><strong th:text="${v.pedido.codigo}"></strong></td>
+                        <td th:text="${@fmt.fecha(v.pedido.fecha)}"></td>
+                        <td th:text="${v.cantidad} + ' × ' + ${v.producto.titulo}"></td>
+                        <td th:text="${v.pedido.comprador.nombre}"></td>
+                        <td><strong th:text="${@fmt.cop(v.subtotal)}"></strong></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

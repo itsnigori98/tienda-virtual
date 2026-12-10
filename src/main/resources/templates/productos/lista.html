@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${categoriaActual != null ? categoriaActual.nombre : 'Productos'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container">
+        <nav class="breadcrumb">
+            <a th:href="@{/}">Inicio</a><span>/</span>
+            <a th:href="@{/productos}">Productos</a>
+            <th:block th:if="${categoriaActual != null}"><span>/</span><span th:text="${categoriaActual.nombre}"></span></th:block>
+        </nav>
+
+        <div class="list-layout">
+            <aside class="card filters">
+                <form th:action="@{/productos}" method="get" id="filtros">
+                    <input type="hidden" name="q" th:value="${filtro.q}">
+                    <input type="hidden" name="orden" th:value="${filtro.orden}">
+                    <div class="filter-group">
+                        <h3>Categorías</h3>
+                        <div class="filter-links">
+                            <a th:href="@{/productos(q=${filtro.q})}" th:classappend="${filtro.categoria == null} ? 'active'">Todas</a>
+                            <a th:each="c : ${categoriasMenu}" th:href="@{/productos(q=${filtro.q}, categoria=${c.slug})}"
+                               th:classappend="${filtro.categoria == c.slug} ? 'active'" th:text="${c.nombre}">Categoría</a>
+                        </div>
+                        <input type="hidden" name="categoria" th:value="${filtro.categoria}">
+                    </div>
+                    <div class="filter-group">
+                        <h3>Condición</h3>
+                        <label class="check" style="margin-bottom:8px">
+                            <input type="radio" name="condicion" value="" th:checked="${filtro.condicion == null}" data-autosubmit> Todas
+                        </label>
+                        <label class="check" style="margin-bottom:8px" th:each="c : ${condiciones}">
+                            <input type="radio" name="condicion" th:value="${c}" th:checked="${filtro.condicion == c}" data-autosubmit>
+                            <span th:text="${c.etiqueta}">Nuevo</span>
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <h3>Precio</h3>
+                        <div class="price-range">
+                            <input class="input" type="number" name="min" min="0" step="1000" placeholder="Mínimo" th:value="${filtro.min}">
+                            <input class="input" type="number" name="max" min="0" step="1000" placeholder="Máximo" th:value="${filtro.max}">
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm btn-block" style="margin-top:10px">Aplicar</button>
+                    </div>
+                    <div class="filter-group" th:if="${filtro.tieneFiltros()}">
+                        <a th:href="@{/productos}" class="btn btn-ghost btn-sm btn-block">Limpiar filtros</a>
+                    </div>
+                </form>
+            </aside>
+
+            <section>
+                <div class="toolbar">
+                    <div>
+                        <h1 style="font-size:1.4rem"
+                            th:text="${filtro.q != null and !filtro.q.isBlank()} ? ('Resultados para “' + ${filtro.q} + '”') : (${categoriaActual != null} ? ${categoriaActual.nombre} : 'Todos los productos')">Productos</h1>
+                        <p class="muted small" th:text="${pagina.totalElements} + (${pagina.totalElements == 1} ? ' resultado' : ' resultados')">0 resultados</p>
+                    </div>
+                    <label>
+                        <span class="sr-only">Ordenar por</span>
+                        <select class="select" name="orden" form="filtros" data-autosubmit>
+                            <option value="relevancia" th:selected="${filtro.orden == 'relevancia'}">Más vendidos</option>
+                            <option value="recientes" th:selected="${filtro.orden == 'recientes'}">Más recientes</option>
+                            <option value="precio_asc" th:selected="${filtro.orden == 'precio_asc'}">Menor precio</option>
+                            <option value="precio_desc" th:selected="${filtro.orden == 'precio_desc'}">Mayor precio</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="product-grid cols-3" th:if="${pagina.hasContent()}">
+                    <th:block th:each="p : ${pagina.content}"><a th:replace="~{fragments/layout :: tarjeta(${p})}"></a></th:block>
+                </div>
+
+                <div class="card empty-state" th:unless="${pagina.hasContent()}">
+                    <div class="empty-icon" th:utext="${@iconos.svg('search', 28)}"></div>
+                    <h2>No encontramos productos</h2>
+                    <p class="muted">Revisa la ortografía, usa palabras más generales o quita algunos filtros.</p>
+                    <a th:href="@{/productos}" class="btn btn-primary">Ver todos los productos</a>
+                </div>
+
+                <nav class="pagination" th:if="${pagina.totalPages > 1}">
+                    <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                       th:href="@{/productos(q=${filtro.q}, categoria=${filtro.categoria}, condicion=${filtro.condicion}, min=${filtro.min}, max=${filtro.max}, orden=${filtro.orden}, pagina=${i})}"
+                       th:classappend="${i == pagina.number} ? 'current'" th:text="${i + 1}">1</a>
+                </nav>
+            </section>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

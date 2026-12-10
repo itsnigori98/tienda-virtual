@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="container error-page">
+        <div class="error-code">403</div>
+        <h1 style="margin-top:12px">No tienes permiso para ver esta página</h1>
+        <p class="muted" style="margin:10px 0 24px">Tu cuenta no tiene el rol o el permiso necesario.</p>
+        <a th:href="@{/}" class="btn btn-primary">Volver al inicio</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
