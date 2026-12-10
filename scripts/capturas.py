@@ -12,8 +12,9 @@ def ingresar(page, email, clave):
     page.goto(f"{BASE}/login")
     page.fill("#email", email)
     page.fill("#password", clave)
-    page.click("button[type=submit]")
+    page.click("main button[type=submit]")
     page.wait_for_load_state("networkidle")
+    print("login", email, "->", page.url)
 
 
 with sync_playwright() as p:
@@ -32,11 +33,12 @@ with sync_playwright() as p:
 
     ingresar(page, "carlos@correo.com", "Carlos123*")
     page.goto(f"{BASE}/productos/2")
-    page.click("text=Agregar al carrito")
+    page.click("button:has-text('Agregar al carrito')")
     page.wait_for_load_state("networkidle")
     page.goto(f"{BASE}/carrito")
     page.screenshot(path=SALIDA / "04-carrito.png", full_page=True)
     page.goto(f"{BASE}/carrito/checkout")
+    print("checkout ->", page.url, "|", page.inner_text("main")[:400].replace("\n", " "))
     page.fill("#direccion", "Cali, barrio Ciudad Jardín, calle 16 # 105-20")
     page.click("text=Confirmar compra")
     page.wait_for_load_state("networkidle")
