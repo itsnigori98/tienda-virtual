@@ -388,3 +388,8 @@ main { min-height: calc(100vh - 360px); padding: 28px 0 56px; }
   .cart-item { grid-template-columns: 72px 1fr; }
   .cart-thumb { width: 72px; height: 72px; }
 }
+
+/* Ajustes de tablas */
+.table td:nth-child(2) { white-space: nowrap; }
+.actions { flex-wrap: nowrap; align-items: center; }
+.actions form { display: inline-flex; margin: 0; }
